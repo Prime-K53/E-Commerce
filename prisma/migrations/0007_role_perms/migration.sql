@@ -1,0 +1,3 @@
+UPDATE Role SET permissions = '["account.manage","branch.manage","user.invite","user.deactivate","order.place","order.approve","order.view","order.track","invoice.view","payment.view","statement.view","quotation.request","quotation.approve","document.view","credit.view","delivery.track","reorder","profile.edit"]' WHERE name='ACCOUNT_OWNER';
+UPDATE Role SET permissions = '["product.browse","cart.manage","order.place","order.approve","order.view","order.track","quotation.request","quotation.view","document.view","reorder"]' WHERE name='PROCUREMENT_OFFICER';
+UPDATE Role SET permissions = '["branch.access","order.view","order.approve","order.track","document.view","delivery.track"]' WHERE name='BRANCH_MANAGER';

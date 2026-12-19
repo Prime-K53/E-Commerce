@@ -1,0 +1,891 @@
+// Prime Printing — database schema
+// SQLite via Prisma. All money amounts are whole Malawi Kwacha (Int).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------------
+// Catalog
+// ---------------------------------------------------------------------------
+
+model Product {
+  id        String  @id @default(cuid())
+  slug      String  @unique // "business-cards"
+  sku       String? @unique
+  nameEn    String
+  nameNy    String // Chichewa
+  descEn    String?
+  descNy    String?
+  image     String?
+  gallery   String? // JSON array of image paths
+  categoryId String?
+  category  Category? @relation(fields: [categoryId], references: [id])
+  kind      String @default("product") // product | printing_service | custom_printing | bulk
+  specs     String? // JSON specifications
+  unitOfMeasure String?
+  minOrderQty Int @default(1)
+  relatedProductIds String? // JSON array
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  // Design tool canvas size in millimetres (e.g. business card 90 x 50)
+  canvasWidthMm  Float?
+  canvasHeightMm Float?
+
+  basePrice Int // MWK — price of the default configuration
+
+  optionGroups OptionGroup[]
+  orderItems   OrderItem[]
+  priceListItems PriceListItem[]
+  overrides CustomerPriceOverride[]
+  promotions Promotion[]
+  inventory InventoryRecord[]
+  variants ProductVariant[]
+  cartItems CartItem[]
+  quotationItems QuotationItem[]
+}
+
+model OptionGroup {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  key       String // "quantity" | "size" | "paper" | "finish" | "sides"
+  nameEn    String
+  nameNy    String
+  required  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  values OptionValue[]
+
+  @@unique([productId, key])
+}
+
+model OptionValue {
+  id         String      @id @default(cuid())
+  groupId    String
+  group      OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  labelEn    String
+  labelNy    String
+  priceDelta Int         @default(0) // added to product.basePrice
+  isDefault  Boolean     @default(false)
+  sortOrder  Int         @default(0)
+}
+
+// ---------------------------------------------------------------------------
+// Orders
+// ---------------------------------------------------------------------------
+
+model Order {
+  id      String @id @default(cuid())
+  orderNo String @unique // "PP-1042"
+
+  // PENDING_PAYMENT | PAID | PRINTING | READY | COLLECTED | DELIVERED | CANCELLED
+  status String @default("PENDING_PAYMENT")
+
+  // Customer
+  name     String
+  phone    String
+  email    String?
+  language String @default("en")
+
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id])
+  customerBranchId String?
+  customerBranch CustomerBranch? @relation(fields: [customerBranchId], references: [id])
+  quotationId    String?
+  quotation      Quotation? @relation(fields: [quotationId], references: [id])
+
+  // "pickup" | "delivery" | "courier"
+  fulfilment String  @default("pickup")
+  address    String?
+  courierName String?
+  courierTrackingRef String?
+  notes      String?
+
+  // "airtel_money" | "mpamba" | "bank_transfer" | "cash" | "credit" | "pay_later"
+  paymentMethod      String?
+  paymentRef         String? // transaction reference supplied by the customer
+  paymentConfirmedAt DateTime?
+  onHold             Boolean @default(false)
+  onHoldReason       String?
+
+  subtotal    Int
+  deliveryFee Int @default(0)
+  total       Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+  payments Payment[]
+  invoices Invoice[]
+  allocations PaymentAllocation[]
+  attachments FileAttachment[]
+  delivery Delivery?
+  production ProductionJob?
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Product is snapshotted so later product edits never corrupt old orders
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id])
+  productName String // e.g. "Business Cards"
+  optionsJson String // {"Quantity":"250","Finish":"Gloss lamination"}
+  unitPrice   Int    // MWK snapshot
+  quantity    Int    @default(1) // number of jobs (copies live inside the Quantity option)
+
+  artworkPath   String? // uploaded print-ready file (server path)
+  artworkName   String? // original filename for display
+  designJson    String? // design tool project (Fabric canvas JSON)
+  designPreview String? // generated preview image path
+  prepressWarnings String? // automated review notes for staff/customer
+
+  lineTotal Int
+}
+
+// ---------------------------------------------------------------------------
+// Inventory
+// ---------------------------------------------------------------------------
+
+model InventoryRecord {
+  id        String @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location  String? // store / branch code
+  quantityOnHand Int @default(0)
+  reserved      Int @default(0)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model ProductVariant {
+  id         String @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String? @unique
+  name       String
+  optionsJson String? // variant selection snapshot
+  priceDelta Int @default(0)
+  stock      Int @default(0)
+  active     Boolean @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Saved carts
+// ---------------------------------------------------------------------------
+
+model Cart {
+  id         String @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  branchId   String?
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items CartItem[]
+}
+
+model CartItem {
+  id         String @id @default(cuid())
+  cartId     String
+  cart       Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id])
+  slug       String // snapshot at add time
+  optionsJson String
+  quantity   Int @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+}
+
+model Counter {
+  name  String @id
+  value Int    @default(0)
+}
+
+// ---------------------------------------------------------------------------
+// Credit management
+// ---------------------------------------------------------------------------
+
+model CreditAccount {
+  id         String @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  branchId   String? // plain reference; branch credit is linked through CustomerBranch.creditAccount
+
+  limit     Int @default(0) // MWK
+  termsDays Int @default(30)
+  status    String @default("PENDING") // PENDING | APPROVED | SUSPENDED | CLOSED
+  approvedAt DateTime?
+  approvedBy String? // backend actor id; never the customer
+  suspendedReason String?
+  openedAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions CreditTransaction[]
+}
+
+model CreditTransaction {
+  id             String @id @default(cuid())
+  creditAccountId String
+  account        CreditAccount @relation(fields: [creditAccountId], references: [id], onDelete: Cascade)
+  type           String // OPENING | CHARGE | PAYMENT | ADJUSTMENT | REFUND | REVERSAL
+  amount         Int // signed: positive charge/credit use, negative repayment
+  balanceAfter   Int
+  reference      String? // orderNo / paymentNo / invoiceNo
+  orderId        String?
+  paymentId      String?
+  payment        Payment? @relation(fields: [paymentId], references: [id])
+  actor          String? // backend actor or customer user id
+  note           String?
+  createdAt      DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Payments and invoices
+// ---------------------------------------------------------------------------
+
+model Payment {
+  id         String @id @default(cuid())
+  paymentNo  String @unique
+  orderId    String?
+  order      Order? @relation(fields: [orderId], references: [id])
+  invoiceId  String?
+  invoice    Invoice? @relation(fields: [invoiceId], references: [id])
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  branchId   String?
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+
+  amount   Int // MWK
+  method   String // airtel_money | mpamba | bank_transfer | cash | credit | pay_later
+  // statuses: PENDING | AWAITING_VERIFICATION | PAID | FAILED | REVERSED | REFUNDED
+  status   String @default("PENDING")
+  providerRef String? // provider callback reference
+  reference   String? // customer-supplied reference number
+  verifiedAt  DateTime?
+  verifiedBy  String?
+  verifiedHow String? // provider_callback | reconciliation | backend | collection
+  notes       String?
+  failedReason String?
+  refundedAt  DateTime?
+  reversedAt  DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  allocations PaymentAllocation[]
+  transactions CreditTransaction[]
+}
+
+model PaymentAllocation {
+  id         String @id @default(cuid())
+  paymentId  String
+  payment    Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  invoiceId  String?
+  invoice    Invoice? @relation(fields: [invoiceId], references: [id])
+  orderId    String?
+  order      Order? @relation(fields: [orderId], references: [id])
+  amount     Int
+  allocatedAt DateTime @default(now())
+  allocatedBy String?
+}
+
+model Invoice {
+  id         String @id @default(cuid())
+  invoiceNo  String @unique
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  branchId   String?
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+  orderId    String?
+  order      Order? @relation(fields: [orderId], references: [id])
+  type       String @default("TAX") // PROFORMA | TAX
+  status     String @default("ISSUED") // DRAFT | ISSUED | PARTIALLY_PAID | PAID | OVERDUE | CANCELLED | REFUNDED
+  subtotal   Int @default(0)
+  tax        Int @default(0)
+  total      Int @default(0)
+  currency   String @default("MWK")
+  issuedAt   DateTime?
+  dueDate    DateTime?
+  paidAt     DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  payments Payment[]
+  allocations PaymentAllocation[]
+}
+
+model IdempotencyKey {
+  key         String   @id
+  requestHash String
+  orderNo     String
+  orderTotal  Int
+  createdAt   DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Quotations
+// ---------------------------------------------------------------------------
+
+model Quotation {
+  id          String @id @default(cuid())
+  quotationNo String @unique
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  branchId    String?
+  branch      CustomerBranch? @relation(fields: [branchId], references: [id])
+  requestedBy String? // customer user id
+  type        String @default("MANUAL") // AUTO | MANUAL
+  status      String @default("DRAFT") // DRAFT | SUBMITTED | UNDER_REVIEW | QUOTED | AWAITING_CUSTOMER_RESPONSE | ACCEPTED | DECLINED | EXPIRED | CONVERTED_TO_ORDER
+  specs       String? // JSON specifications
+  quantities  String? // JSON
+  total       Int?
+  currency    String @default("MWK")
+  validUntil  DateTime?
+  message     String?
+  respondedAt DateTime?
+  acceptedAt  DateTime?
+  declinedReason String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items QuotationItem[]
+  attachments QuotationAttachment[]
+  orders Order[]
+}
+
+model QuotationItem {
+  id           String @id @default(cuid())
+  quotationId  String
+  quotation    Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id])
+  productName  String // snapshot
+  optionsJson  String?
+  unitPrice    Int? // quoted price snapshot
+  quantity     Int @default(1)
+  lineTotal    Int?
+  notes        String?
+  createdAt    DateTime @default(now())
+}
+
+model QuotationAttachment {
+  id           String @id @default(cuid())
+  quotationId  String
+  quotation    Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  fileId       String
+  file         FileAttachment @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// File attachments
+// ---------------------------------------------------------------------------
+
+model FileAttachment {
+  id          String @id @default(cuid())
+  storageKey  String @unique // storage provider key
+  originalName String
+  mime        String
+  size        Int
+  hash        String?
+  version     Int @default(1)
+  folder      String @default("customer") // customer | quotation | order | document
+  uploadedBy  String? // customer user id
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  quotationId String? // plain reference
+  orderId     String?
+  order       Order? @relation(fields: [orderId], references: [id])
+  metadata    String? // JSON
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  quotationAttachments QuotationAttachment[]
+}
+
+model AdminAudit {
+  id        String   @id @default(cuid())
+  action    String
+  targetType String?
+  targetId  String?
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Production tracking
+// ---------------------------------------------------------------------------
+
+model ProductionJob {
+  id      String @id @default(cuid())
+  orderId String @unique
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status  String @default("ORDER_CONFIRMED") // ORDER_CONFIRMED | ARTWORK_REVIEW | AWAITING_CUSTOMER_APPROVAL | IN_PRODUCTION | QUALITY_INSPECTION | READY_FOR_FULFILMENT | COMPLETED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  stages ProductionStage[]
+}
+
+model ProductionStage {
+  id          String @id @default(cuid())
+  jobId       String
+  job         ProductionJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stage       String
+  timestamp   DateTime @default(now())
+  message     String?
+  customerVisible Boolean @default(true)
+  attachmentIds String? // JSON array of file attachment ids
+  approvalId  String? // plain reference to ProductionApproval.id
+  createdAt   DateTime @default(now())
+}
+
+model ProductionApproval {
+  id         String @id @default(cuid())
+  stageId    String?
+  orderId    String
+  approvedBy String // customer user id
+  approvedAt DateTime @default(now())
+  note       String?
+  artworkVersion String?
+}
+
+// ---------------------------------------------------------------------------
+// Shop settings (editable in admin panel)
+// ---------------------------------------------------------------------------
+
+model Setting {
+  key   String @id // e.g. "payment.airtel_number"
+  value String
+}
+
+// ---------------------------------------------------------------------------
+// Delivery tracking
+// ---------------------------------------------------------------------------
+
+model Delivery {
+  id         String @id @default(cuid())
+  deliveryNo String @unique
+  orderId    String @unique
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  branchId   String?
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+  method     String @default("PRIME") // PRIME | COURIER
+  courierName String?
+  trackingRef String? // courier tracking reference
+  // PREPARED | AWAITING_DISPATCH | DRIVER_ASSIGNED | IN_TRANSIT | ARRIVED | DELIVERED | FAILED | RESCHEDULED
+  status      String @default("PREPARED")
+  driverName  String?
+  driverContact String?
+  vehicle     String?
+  estArrivalAt DateTime?
+  dispatchedAt DateTime?
+  deliveredAt DateTime?
+  recipientName String?
+  customerMessage String? // customer-visible update
+  internalNotes String? // NOT exposed to customers
+  gpsActive   Boolean @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  trackingPoints DeliveryTrackingPoint[]
+  proof DeliveryProof?
+}
+
+model DeliveryTrackingPoint {
+  id         String @id @default(cuid())
+  deliveryId String
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  status     String?
+  location   String?
+  lat        Float?
+  lng        Float?
+  source     String @default("driver") // driver | customer | backend
+  timestamp  DateTime @default(now())
+  createdAt  DateTime @default(now())
+}
+
+model DeliveryProof {
+  id         String @id @default(cuid())
+  deliveryId String @unique
+  delivery   Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  recipientName String?
+  signaturePath String? // storage key of signature image
+  photoPath     String? // storage key of delivery photograph
+  method     String @default("recipient") // recipient | signature | photo | backend
+  confirmedAt DateTime @default(now())
+  confirmedBy String? // backend actor or customer user id
+  createdAt  DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Customer documents
+// ---------------------------------------------------------------------------
+
+model CustomerDocument {
+  id         String @id @default(cuid())
+  documentNo String @unique
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  branchId   String?
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+  type       String // QUOTATION | PROFORMA_INVOICE | PAYMENT_RECEIPT | DELIVERY_NOTE | ACCOUNT_STATEMENT | TAX_INVOICE
+  reference  String? // entity reference e.g. orderNo/quotationNo
+  entityType String?
+  entityId   String?
+  valuesJson String? // snapshot of transaction values at issue time
+  pdfPath    String? // storage key
+  status     String @default("ISSUED")
+  issuedAt   DateTime @default(now())
+  createdAt  DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id         String @id @default(cuid())
+  userId     String?
+  user       CustomerUser? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  channel    String @default("IN_APP") // IN_APP | WHATSAPP | EMAIL
+  type       String
+  title      String
+  body       String
+  link       String?
+  readAt     DateTime?
+  sentAt     DateTime?
+  status     String @default("PENDING") // PENDING | SENT | FAILED
+  providerResult String?
+  createdAt  DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Audit
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id         String @id @default(cuid())
+  actorType  String @default("SYSTEM") // CUSTOMER_USER | BACKEND | SYSTEM
+  actorId    String?
+  action     String
+  entityType String?
+  entityId   String?
+  details    String?
+  ip         String?
+  createdAt  DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// ERP integration
+// ---------------------------------------------------------------------------
+
+model IntegrationEvent {
+  id          String @id @default(cuid())
+  eventType   String
+  entityType  String
+  entityId    String
+  payload     String? // JSON
+  status      String @default("PENDING") // PENDING | SENT | ACKNOWLEDGED | FAILED | CANCELLED
+  attempts    Int @default(0)
+  lastError   String?
+  nextAttemptAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model IntegrationMapping {
+  id         String @id @default(cuid())
+  localType  String
+  localId    String
+  remoteType String
+  remoteId   String
+  createdAt  DateTime @default(now())
+  @@unique([localType, localId])
+}
+
+model IntegrationState {
+  id        String @id @default(cuid())
+  entityType String @unique
+  lastSyncAt DateTime?
+  remoteCount Int @default(0)
+  localCount  Int @default(0)
+  status    String @default("OK")
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Customers, categories, branches, users and roles
+// ---------------------------------------------------------------------------
+
+model CustomerCategory {
+  id        String  @id @default(cuid())
+  key       String  @unique // retail | school | company | wholesale | government | reseller
+  nameEn    String
+  nameNy    String?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+
+  customers Customer[]
+  priceLists PriceList[]
+  promotions Promotion[]
+}
+
+model Customer {
+  id        String @id @default(cuid())
+  customerNo String @unique // stable identifier for ERP integration
+
+  type       String // individual | business
+  categoryId String
+  category   CustomerCategory @relation(fields: [categoryId], references: [id])
+
+  email String? @unique
+  phone String?
+
+  // Individual customers
+  firstName String?
+  lastName  String?
+
+  // Business customers
+  registeredName     String?
+  businessCategory   String? // school | company | bookshop | government | ngo | reseller | distributor
+  contactPerson      String?
+  telephone          String?
+  physicalAddress    String?
+  billingAddress     String?
+  taxNumber          String?
+  registrationNumber String?
+  branchInfo         String? // free-form branch summary
+
+  // Business registration status
+  status       String @default("ACTIVE") // individual: ACTIVE ; business: PENDING_VERIFICATION | UNDER_REVIEW | APPROVED | REJECTED | SUSPENDED
+  statusNote   String?
+  rejectedReason String?
+  approvedAt   DateTime?
+  approvedBy   String? // backend actor id; never the customer themselves
+
+  // Consent
+  consentWhatsApp Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users       CustomerUser[]
+  branches    CustomerBranch[]
+  carts       Cart[]
+  orders      Order[]
+  quotations  Quotation[]
+  creditAccounts CreditAccount[]
+  payments    Payment[]
+  invoices    Invoice[]
+  documents   CustomerDocument[]
+  attachments FileAttachment[]
+  invitations CustomerInvitation[]
+  priceOverrides CustomerPriceOverride[]
+  deliveryRequests Delivery[]
+  notifications Notification[]
+}
+
+model CustomerBranch {
+  id        String @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  name                  String
+  address               String?
+  contact               String?
+  deliveryInstructions  String?
+  purchasingReferences  String? // JSON array
+  billingResponsible    String? // user id
+  paymentResponsible    String? // user id
+  creditLimit           Int?    // MWK where independently configured
+  creditAccountId       String? // plain reference to CreditAccount.id
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users    CustomerUser[]
+  orders   Order[]
+  documents CustomerDocument[]
+  quotations Quotation[]
+  carts Cart[]
+  deliveries Delivery[]
+  payments Payment[]
+  invoices Invoice[]
+  invitations CustomerInvitation[]
+}
+
+model Role {
+  id          String @id @default(cuid())
+  name        String @unique // ACCOUNT_OWNER | PROCUREMENT_OFFICER | ACCOUNTANT | BRANCH_MANAGER | VIEWER
+  labelEn     String
+  labelNy     String?
+  permissions String // JSON array of permission keys
+  isSystem    Boolean @default(true)
+
+  users CustomerUser[]
+  invitations CustomerInvitation[]
+}
+
+model CustomerUser {
+  id         String @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  branchId   String? // null = account-wide access (owner)
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+  roleId     String
+  role       Role     @relation(fields: [roleId], references: [id])
+
+  email        String @unique
+  name         String
+  passwordHash String
+  active       Boolean @default(true)
+  verifiedAt   DateTime?
+  invitedAt    DateTime?
+  invitedBy    String?
+  lastLoginAt  DateTime?
+  consentWhatsApp Boolean @default(false)
+  resetTokenHash String?
+  resetTokenExpiresAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  notifications Notification[]
+  invitationsSent CustomerInvitation[] @relation("invitedByUser")
+}
+
+model CustomerInvitation {
+  id         String @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  branchId   String?
+  branch     CustomerBranch? @relation(fields: [branchId], references: [id])
+  email      String
+  roleId     String
+  role       Role @relation(fields: [roleId], references: [id])
+  token      String @unique
+  status     String @default("PENDING") // PENDING | ACCEPTED | EXPIRED | CANCELLED
+  expiresAt  DateTime
+  invitedBy  String? // user id
+  invitedByUser CustomerUser? @relation("invitedByUser", fields: [invitedBy], references: [id])
+  acceptedAt DateTime?
+  createdAt  DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Catalog categories, product extensions
+// ---------------------------------------------------------------------------
+
+model Category {
+  id       String  @id @default(cuid())
+  slug     String  @unique
+  nameEn   String
+  nameNy   String?
+  descEn   String?
+  descNy   String?
+  parentId String?
+  parent   Category? @relation("CategoryChildren", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryChildren")
+  image    String?
+  sortOrder Int     @default(0)
+  active   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  products Product[]
+}
+
+// ---------------------------------------------------------------------------
+// Price lists
+// ---------------------------------------------------------------------------
+
+model PriceList {
+  id        String @id @default(cuid())
+  customerCategoryId String
+  category CustomerCategory @relation(fields: [customerCategoryId], references: [id], onDelete: Cascade)
+  name      String
+  isDefault Boolean @default(false)
+  validFrom DateTime?
+  validTo   DateTime?
+  active    Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items PriceListItem[]
+  promotions Promotion[]
+}
+
+model PriceListItem {
+  id         String @id @default(cuid())
+  priceListId String
+  priceList  PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  unitPrice  Int // MWK for this customer category
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  tiers BulkPrice[]
+  @@unique([priceListId, productId])
+}
+
+model BulkPrice {
+  id         String @id @default(cuid())
+  itemId     String
+  item       PriceListItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  minQuantity Int
+  unitPrice  Int
+  @@unique([itemId, minQuantity])
+}
+
+model CustomerPriceOverride {
+  id         String @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  unitPrice  Int
+  validUntil DateTime?
+  approvedBy String? // backend actor id
+  createdAt  DateTime @default(now())
+  @@unique([customerId, productId])
+}
+
+model Promotion {
+  id         String @id @default(cuid())
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerCategoryId String?
+  category   CustomerCategory? @relation(fields: [customerCategoryId], references: [id])
+  priceListId String?
+  priceList  PriceList? @relation(fields: [priceListId], references: [id])
+  price       Int? // fixed promotional unit price when set
+  discountPercent Int?
+  label       String
+  startDate   DateTime?
+  endDate     DateTime?
+  active      Boolean @default(true)
+  createdAt   DateTime @default(now())
+}
