@@ -8,10 +8,10 @@ import type { PublicOrder } from "@/lib/orders-service";
 import { t, type Lang } from "@/lib/i18n";
 
 const inputClass =
-  "mt-1 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:placeholder:text-navy-100/50";
+  "mt-1 h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100 dark:placeholder:text-navy-100/50";
 
 const buttonClass =
-  "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-accent-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent-500/40 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto";
+  "inline-flex w-full items-center justify-center gap-2 rounded-sm bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy-900/30 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100";
 
 export function TrackForm({ lang }: { lang: Lang }) {
   const [orderNo, setOrderNo] = useState("");
@@ -105,7 +105,7 @@ function OrderResult({ order, lang }: { order: PublicOrder; lang: Lang }) {
       <div className="rounded-2xl border border-line bg-card p-5 shadow-sm sm:p-6 dark:border-navy-800 dark:bg-navy-900">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-lg font-semibold text-navy-900 dark:text-white">{order.orderNo}</p>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 dark:bg-navy-800 dark:text-blue-200">
+          <span className="rounded-full bg-verdigris-soft px-3 py-1 text-sm font-medium text-verdigris dark:bg-navy-800 dark:text-blue-300">
             {order.statusLabel[order.language === "ny" ? "ny" : "en"]}
           </span>
           {order.onHold && (
@@ -134,7 +134,7 @@ function OrderResult({ order, lang }: { order: PublicOrder; lang: Lang }) {
                     state === "done"
                       ? "bg-navy-900 text-white dark:bg-white dark:text-navy-900"
                       : state === "current"
-                        ? "border-2 border-blue-600 bg-white text-blue-600 dark:bg-navy-900"
+                        ? "border-2 border-verdigris bg-white text-verdigris dark:bg-navy-900"
                         : "border border-line text-muted"
                   }`}
                 >

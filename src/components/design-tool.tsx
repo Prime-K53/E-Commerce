@@ -166,12 +166,12 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
             }
           }}
           placeholder="Text to add"
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-950 sm:max-w-[220px]"
+          className="min-w-0 flex-1 rounded-sm border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100 sm:max-w-[220px]"
         />
         <button
           type="button"
           onClick={addText}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-sm border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-40 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:bg-navy-800"
           disabled={!ready || textValue.trim().length === 0}
         >
           Add text
@@ -182,7 +182,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
           type="button"
           onClick={() => addShape("rect")}
           disabled={!ready}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-sm border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-40 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:bg-navy-800"
         >
           Rectangle
         </button>
@@ -190,7 +190,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
           type="button"
           onClick={() => addShape("circle")}
           disabled={!ready}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-sm border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-40 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:bg-navy-800"
         >
           Circle
         </button>
@@ -198,7 +198,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={!ready}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-sm border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-40 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:bg-navy-800"
         >
           Add image
         </button>
@@ -206,7 +206,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
           type="button"
           onClick={deleteSelected}
           disabled={!ready}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-sm border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-40 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:bg-navy-800"
         >
           Delete selected
         </button>
@@ -214,7 +214,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
           type="button"
           onClick={clearAll}
           disabled={!ready}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="rounded-sm border border-line bg-white px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-muted disabled:opacity-40 dark:border-navy-700 dark:bg-navy-900 dark:text-navy-100 dark:hover:bg-navy-800"
         >
           Clear
         </button>
@@ -231,12 +231,12 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
         />
       </div>
 
-      <div className="overflow-auto rounded-lg border border-zinc-200 bg-zinc-100 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="overflow-auto rounded-sm border border-line bg-surface-muted p-3 dark:border-navy-800 dark:bg-navy-950">
         <div ref={hostRef} className="mx-auto w-fit bg-white" />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-ink-muted dark:text-navy-100/70">
           Drag and resize objects with a mouse or touch. Double-click text to edit. Saving keeps the design
           project plus a PNG preview.
         </p>
@@ -250,7 +250,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
             setSaved(false);
             save();
           }}
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-300"
+          className="rounded-sm bg-navy-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-800 disabled:opacity-40 dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100"
         >
           {saved ? "Design saved ✓" : "Use this design"}
         </button>

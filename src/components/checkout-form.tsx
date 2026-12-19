@@ -117,7 +117,7 @@ export function CheckoutForm({
         </h1>
         <Link
           href="/#products"
-          className="mt-6 inline-block rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-accent-600"
+          className="mt-6 inline-block rounded-sm bg-navy-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-white dark:text-navy-900"
         >
           {t(lang, "common.continueShopping")}
         </Link>
@@ -147,7 +147,7 @@ export function CheckoutForm({
                   required
                   value={form.name}
                   onChange={(event) => update("name", event.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                  className="mt-1 h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
                   autoComplete="name"
                 />
               </label>
@@ -159,7 +159,7 @@ export function CheckoutForm({
                   required
                   value={form.phone}
                   onChange={(event) => update("phone", event.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                  className="mt-1 h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
                   placeholder="0999 123 456"
                   autoComplete="tel"
                   inputMode="tel"
@@ -173,7 +173,7 @@ export function CheckoutForm({
                   type="email"
                   value={form.email}
                   onChange={(event) => update("email", event.target.value)}
-                  className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                  className="mt-1 h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
                   autoComplete="email"
                 />
               </label>
@@ -185,7 +185,7 @@ export function CheckoutForm({
                   value={form.paymentRef}
                   onChange={(event) => update("paymentRef", event.target.value)}
                   placeholder="Transaction ID or reference (optional)"
-                  className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                  className="mt-1 h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
                 />
               </label>
             </div>
@@ -202,7 +202,7 @@ export function CheckoutForm({
                 name="fulfilment"
                 checked={form.fulfilment === "pickup"}
                 onChange={() => update("fulfilment", "pickup")}
-                className="mt-2 accent-blue-600"
+                className="mt-2 accent-verdigris"
               />
               <span>
                 <span className="font-medium">{t(lang, "checkout.pickup")}</span>
@@ -214,7 +214,7 @@ export function CheckoutForm({
                 name="fulfilment"
                 checked={form.fulfilment === "delivery"}
                 onChange={() => update("fulfilment", "delivery")}
-                className="mt-2 accent-blue-600"
+                className="mt-2 accent-verdigris"
               />
               <span>
                 <span className="font-medium">{t(lang, "checkout.delivery")}</span>
@@ -232,7 +232,7 @@ export function CheckoutForm({
                   onChange={(event) => update("address", event.target.value)}
                   rows={2}
                   autoComplete="street-address"
-                  className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                  className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
                 />
               </label>
             )}
@@ -245,7 +245,7 @@ export function CheckoutForm({
                 value={form.notes}
                 onChange={(event) => update("notes", event.target.value)}
                 rows={2}
-                className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
               />
             </label>
           </fieldset>
@@ -306,7 +306,7 @@ export function CheckoutForm({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-accent-500 px-4 py-3 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-accent-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-sm bg-navy-900 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100"
           >
             {submitting ? "…" : t(lang, "checkout.placeOrder")}
           </button>

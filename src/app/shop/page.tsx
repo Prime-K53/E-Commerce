@@ -17,54 +17,91 @@ export default async function ShopPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <span className="mb-3 block h-1 w-10 rounded-full bg-accent-500" />
-          <h1 className="text-3xl font-semibold tracking-tight text-navy-900 dark:text-white sm:text-4xl">
+          <span className="mb-3 block h-1 w-10 bg-ochre-400" />
+          <h1 className="font-display text-[32px] font-semibold leading-tight tracking-tight text-navy-900 dark:text-white sm:text-[40px]">
             Shop
           </h1>
-          <p className="mt-2 text-sm text-muted dark:text-navy-100/70">
+          <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink-muted dark:text-navy-100/70">
             Premium printing, stationery and custom work for homes, schools, offices and businesses.
           </p>
         </div>
+        <p className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-ink-subtle dark:text-navy-100/50">
+          {products.length} {products.length === 1 ? "product" : "products"} · MWK
+        </p>
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {products.map((product) => {
           const name = lang === "ny" ? product.nameNy : product.nameEn;
+          const category = product.category?.nameEn ?? "Printing";
           return (
             <Link
               key={product.id}
               href={`/products/${product.slug}`}
-              className="group rounded-2xl border border-line bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-md dark:border-navy-800 dark:bg-navy-900"
+              className="group flex h-full flex-col border border-line bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm dark:border-navy-800 dark:bg-navy-900"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-lg font-semibold leading-tight text-navy-900 dark:text-white">
-                    {name}
-                  </h3>
-                  <p className="mt-1 text-xs font-medium text-blue-600 dark:text-blue-400">
-                    {product.category?.nameEn ?? "Printing"}
-                  </p>
-                </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-navy-900 dark:group-hover:text-white" />
+              <div className="relative flex h-36 shrink-0 items-center justify-center overflow-hidden border-b border-line bg-gradient-to-br from-[#ECEEEB] via-[#F1F2F0] to-[#DCE2E7] dark:border-navy-800">
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <>
+                    <div aria-hidden="true" className="pp-grid absolute inset-0" />
+                    <span className="relative font-display text-xl font-semibold tracking-tight text-navy-900/70 dark:text-navy-100/70">
+                      {name.slice(0, 2).toUpperCase()}
+                    </span>
+                  </>
+                )}
               </div>
-              <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted dark:text-navy-100/70">
-                {lang === "ny" ? product.descNy : product.descEn}
-              </p>
-              <p className="mt-4 text-sm font-semibold text-navy-900 dark:text-white">
-                {t(lang, "product.from")}{" "}
-                <span className="text-blue-600 dark:text-blue-400">{formatMWK(product.basePrice)}</span>
-              </p>
+              <div className="flex flex-1 flex-col p-4">
+                <div className="flex items-center justify-between gap-2 text-[10.5px]">
+                  <span className="font-medium text-ink-subtle dark:text-navy-100/60">{category}</span>
+                  {product.sku && (
+                    <span className="font-mono tabular-nums text-ink-subtle dark:text-navy-100/50">
+                      {product.sku}
+                    </span>
+                  )}
+                </div>
+                <h2 className="mt-1 font-display text-[17px] font-semibold leading-tight text-navy-900 transition-colors group-hover:text-verdigris dark:text-white dark:group-hover:text-blue-300">
+                  {name}
+                </h2>
+                <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-snug text-ink-muted dark:text-navy-100/70">
+                  {lang === "ny" ? product.descNy : product.descEn}
+                </p>
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 dark:border-navy-800">
+                  <p className="text-[11px] text-ink-subtle dark:text-navy-100/60">
+                    {t(lang, "product.from")}{" "}
+                    <span className="font-mono text-[13px] font-semibold text-navy-900 tabular-nums dark:text-white">
+                      {formatMWK(product.basePrice)}
+                    </span>
+                  </p>
+                  <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-navy-900 dark:text-white">
+                    Configure
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </div>
             </Link>
           );
         })}
       </div>
 
       {products.length === 0 && (
-        <p className="mt-10 rounded-xl border border-line p-8 text-center text-sm text-muted dark:border-navy-800">
-          No products are available right now.
-        </p>
+        <div className="mt-10 border border-dashed border-line-strong bg-white px-6 py-12 text-center dark:border-navy-700 dark:bg-navy-900">
+          <p className="font-display text-[18px] font-semibold text-navy-900 dark:text-white">
+            No matching print products
+          </p>
+          <p className="mt-1 text-[13px] text-ink-muted dark:text-navy-100/70">
+            Try checking back shortly, or browse the categories to see what is available.
+          </p>
+        </div>
       )}
     </div>
   );

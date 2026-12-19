@@ -74,7 +74,7 @@ export default function CustomerLoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-navy-900 transition hover:bg-accent-600 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-navy-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800 disabled:opacity-50 dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100"
           >
             Sign in <ArrowRight className="h-4 w-4" />
           </button>

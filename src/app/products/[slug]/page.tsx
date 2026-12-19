@@ -36,38 +36,41 @@ export default async function ProductPage({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <Link href="/#products" className="text-sm font-medium text-muted hover:text-navy-900 dark:text-navy-100/70 dark:hover:text-white">
-        ← {lang === "ny" ? "Katundu" : "Products"}
+      <Link
+        href="/#products"
+        className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-navy-900 dark:text-navy-100/70 dark:hover:text-white"
+      >
+        <span aria-hidden="true">←</span> {lang === "ny" ? "Katundu" : "Products"}
       </Link>
 
       <div className="mt-4">
         <ProductConfigurator product={product} lang={lang} />
       </div>
 
-      <section className="mt-12 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
-          <h2 className="font-semibold text-navy-900 dark:text-white">
+      <section className="mt-12 grid gap-3 sm:grid-cols-3">
+        <div className="border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
+          <h2 className="font-display text-[17px] font-semibold text-navy-900 dark:text-white">
             {lang === "ny" ? "Uma phindi kufunika" : "What to know"}
           </h2>
-          <ul className="mt-2 space-y-2 text-sm leading-relaxed text-muted dark:text-navy-100/70">
+          <ul className="mt-2 space-y-2 text-[13px] leading-relaxed text-ink-muted dark:text-navy-100/70">
             <li>{lang === "ny" ? "Zithunzi zokhala ndi ukara." : "Files are checked before printing."}</li>
             <li>{lang === "ny" ? "Kuperekera kwaulere mu Dedza." : "Free delivery within Dedza town."}</li>
             <li>{lang === "ny" ? "Mukamufunsa pa WhatsApp." : "We confirm on WhatsApp before printing."}</li>
           </ul>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
-          <h2 className="font-semibold text-navy-900 dark:text-white">{name}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-navy-100/70">
+        <div className="border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
+          <h2 className="font-display text-[17px] font-semibold text-navy-900 dark:text-white">{name}</h2>
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-muted dark:text-navy-100/70">
             {product.canvasWidthMm && product.canvasHeightMm
               ? `${product.canvasWidthMm} × ${product.canvasHeightMm} mm canvas`
               : "Custom size available — message us."}
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
-          <h2 className="font-semibold text-navy-900 dark:text-white">
+        <div className="border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
+          <h2 className="font-display text-[17px] font-semibold text-navy-900 dark:text-white">
             {lang === "ny" ? "Kufunika kwa WhatsApp" : "WhatsApp"}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted dark:text-navy-100/70">
+          <p className="mt-2 text-[13px] leading-relaxed text-ink-muted dark:text-navy-100/70">
             Need a different size, quantity or deadline? Message us and we will quote you.
           </p>
         </div>

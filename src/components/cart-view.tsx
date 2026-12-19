@@ -20,7 +20,7 @@ export function CartView({ lang }: { lang: Lang }) {
         </h1>
         <Link
           href="/#products"
-          className="mt-6 inline-block rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-accent-600"
+          className="mt-6 inline-block rounded-sm bg-navy-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-white dark:text-navy-900"
         >
           {t(lang, "common.continueShopping")}
         </Link>
@@ -55,7 +55,7 @@ export function CartView({ lang }: { lang: Lang }) {
                   <button
                     type="button"
                     onClick={() => setQuantity(item.key, item.quantity - 1)}
-                    className="grid h-9 w-9 place-items-center rounded-xl border border-line text-ink transition hover:bg-navy-50 dark:border-navy-700 dark:text-navy-100 dark:hover:bg-navy-800"
+                    className="grid h-9 w-9 place-items-center rounded-sm border border-line text-ink transition hover:bg-surface-muted dark:border-navy-700 dark:text-navy-100 dark:hover:bg-navy-800"
                     aria-label={`Decrease quantity for ${item.productName}`}
                   >
                     −
@@ -67,12 +67,12 @@ export function CartView({ lang }: { lang: Lang }) {
                     max={20}
                     value={item.quantity}
                     onChange={(event) => setQuantity(item.key, Number(event.target.value))}
-                    className="h-9 w-14 rounded-xl border border-line text-center text-ink dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
+                    className="h-9 w-14 rounded-sm border border-line text-center text-ink dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100"
                   />
                   <button
                     type="button"
                     onClick={() => setQuantity(item.key, item.quantity + 1)}
-                    className="grid h-9 w-9 place-items-center rounded-xl border border-line text-ink transition hover:bg-navy-50 dark:border-navy-700 dark:text-navy-100 dark:hover:bg-navy-800"
+                    className="grid h-9 w-9 place-items-center rounded-sm border border-line text-ink transition hover:bg-surface-muted dark:border-navy-700 dark:text-navy-100 dark:hover:bg-navy-800"
                     aria-label={`Increase quantity for ${item.productName}`}
                   >
                     +
@@ -107,7 +107,7 @@ export function CartView({ lang }: { lang: Lang }) {
           </div>
           <Link
             href="/checkout"
-            className="mt-5 block rounded-xl bg-accent-500 px-4 py-3 text-center text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-accent-600"
+            className="mt-5 block rounded-sm bg-navy-900 px-4 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-navy-800 dark:bg-white dark:text-navy-900"
           >
             {t(lang, "cart.checkout")}
           </Link>

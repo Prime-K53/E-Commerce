@@ -158,7 +158,7 @@ export default async function AccountDashboard() {
       <section className="mt-8 rounded-2xl border border-line bg-card p-6 shadow-sm dark:border-navy-800 dark:bg-navy-900">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-500/10 text-lg font-semibold text-accent-700 dark:text-accent-300">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-verdigris-soft text-lg font-semibold text-verdigris dark:bg-navy-800 dark:text-blue-300">
               {initials(user.name)}
             </div>
             <div>

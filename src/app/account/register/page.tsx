@@ -55,14 +55,14 @@ export default function RegisterPage() {
           <button
             type="button"
             onClick={() => setMode("individual")}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === "individual" ? "bg-accent-500 text-navy-900" : "text-muted hover:text-navy-900 dark:hover:text-white"}`}
+            className={`rounded-sm px-4 py-2 text-sm font-semibold ${mode === "individual" ? "bg-navy-900 text-white" : "text-muted hover:text-navy-900 dark:text-navy-100/70 dark:hover:text-white"}`}
           >
             Individual
           </button>
           <button
             type="button"
             onClick={() => setMode("business")}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === "business" ? "bg-accent-500 text-navy-900" : "text-muted hover:text-navy-900 dark:hover:text-white"}`}
+            className={`rounded-sm px-4 py-2 text-sm font-semibold ${mode === "business" ? "bg-navy-900 text-white" : "text-muted hover:text-navy-900 dark:text-navy-100/70 dark:hover:text-white"}`}
           >
             Business
           </button>
@@ -157,7 +157,7 @@ export default function RegisterPage() {
           )}
           {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           {success && <p className="text-sm text-green-600 dark:text-green-400">{success}</p>}
-          <button type="submit" disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-5 py-3 text-sm font-semibold text-navy-900 transition hover:bg-accent-600 disabled:opacity-50">
+          <button type="submit" disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-navy-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-navy-800 disabled:opacity-50 dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100">
             {mode === "business" ? "Submit for verification" : "Create account"} <ArrowRight className="h-4 w-4" />
           </button>
           <p className="text-xs text-muted dark:text-navy-100/70">
