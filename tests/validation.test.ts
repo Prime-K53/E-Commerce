@@ -26,6 +26,14 @@ describe("order validation", () => {
     expect(result.success).toBe(false);
   });
 
+  it("accepts a null or empty email as no email", () => {
+    for (const email of [null, "", undefined] as const) {
+      const result = createOrderSchema.safeParse({ ...valid, email });
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.email).toBeNull();
+    }
+  });
+
   it("rejects a missing delivery address", () => {
     const result = createOrderSchema.safeParse({ ...valid, fulfilment: "delivery", address: "" });
     expect(result.success).toBe(false);

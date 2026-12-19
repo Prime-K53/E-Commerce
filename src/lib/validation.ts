@@ -14,9 +14,9 @@ const optionalEmail = z
   .string()
   .trim()
   .max(200)
+  .nullish()
   .transform((value) => (value ? value : null))
-  .pipe(z.string().email("Enter a valid email address").nullable())
-  .optional();
+  .pipe(z.string().email("Enter a valid email address").nullable());
 
 const orderItemSchema = z.object({
   slug: z.string().trim().min(1).max(100),
