@@ -5,10 +5,12 @@ import { getActiveProducts } from "@/lib/catalog";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { formatMWK } from "@/lib/money";
+import { MobileHome } from "@/components/home-mobile";
+import { getSettings } from "@/lib/settings";
 
 export default async function Home() {
   const lang = await getLang();
-  const products = await getActiveProducts();
+  const [products, settings] = await Promise.all([getActiveProducts(), getSettings()]);
   const categories = await db.category.findMany({
     where: { active: true },
     orderBy: { sortOrder: "asc" },
@@ -34,7 +36,31 @@ export default async function Home() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <>
+      <MobileHome
+        lang={lang}
+        settings={settings}
+        products={products.map((product) => ({
+          id: product.id,
+          slug: product.slug,
+          nameEn: product.nameEn,
+          nameNy: product.nameNy,
+          descEn: product.descEn,
+          descNy: product.descNy,
+          image: product.image,
+          basePrice: product.basePrice,
+          sku: product.sku,
+          sortOrder: product.sortOrder,
+        }))}
+        categories={categories.map((category) => ({
+          id: category.id,
+          slug: category.slug,
+          nameEn: category.nameEn,
+          nameNy: category.nameNy,
+          count: category._count?.products ?? 0,
+        }))}
+      />
+    <div className="mx-auto hidden w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:block">
       <section className="grid grid-cols-1 overflow-hidden border border-line bg-white lg:grid-cols-12">
         <div className="flex flex-col justify-between p-5 sm:p-7 lg:col-span-5 lg:p-8">
           <div>
@@ -414,5 +440,6 @@ export default async function Home() {
         </div>
       </section>
     </div>
+    </>
   );
 }

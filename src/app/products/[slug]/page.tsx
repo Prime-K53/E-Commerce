@@ -35,19 +35,19 @@ export default async function ProductPage({
   const name = lang === "ny" ? product.nameNy : product.nameEn;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-4 pt-3 sm:px-6 sm:pt-6 lg:py-8">
       <Link
-        href="/#products"
-        className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-navy-900 dark:text-navy-100/70 dark:hover:text-white"
+        href="/shop"
+        className="inline-flex min-h-10 items-center gap-1.5 text-[12.5px] font-medium text-ink-muted transition-colors hover:text-navy-900 dark:text-navy-100/70 dark:hover:text-white"
       >
         <span aria-hidden="true">←</span> {lang === "ny" ? "Katundu" : "Products"}
       </Link>
 
-      <div className="mt-4">
+      <div className="mt-1">
         <ProductConfigurator product={product} lang={lang} />
       </div>
 
-      <section className="mt-12 grid gap-3 sm:grid-cols-3">
+      <section className="mt-8 grid gap-3 sm:grid-cols-3 lg:mt-12">
         <div className="border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">
           <h2 className="font-display text-[17px] font-semibold text-navy-900 dark:text-white">
             {lang === "ny" ? "Uma phindi kufunika" : "What to know"}

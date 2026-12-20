@@ -1,19 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Clock, MapPin, MessageCircle, Package, Truck } from "lucide-react";
 import { formatMWK } from "@/lib/money";
 import { STATUS_META, TIMELINE_STATUSES } from "@/lib/orders";
 import type { PublicOrder } from "@/lib/orders-service";
+import { waLink } from "@/lib/whatsapp";
 import { t, type Lang } from "@/lib/i18n";
 
-const inputClass =
-  "mt-1 h-11 w-full rounded-sm border border-line bg-white px-3.5 text-sm text-ink shadow-sm placeholder:text-muted focus:border-verdigris focus:outline-none focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100 dark:placeholder:text-navy-100/50";
-
-const buttonClass =
-  "inline-flex w-full items-center justify-center gap-2 rounded-sm bg-navy-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-navy-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy-900/30 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto dark:bg-white dark:text-navy-900 dark:hover:bg-navy-100";
-
-export function TrackForm({ lang }: { lang: Lang }) {
+export function TrackForm({
+  lang,
+  supportWhatsApp = "",
+}: {
+  lang: Lang;
+  supportWhatsApp?: string;
+}) {
   const [orderNo, setOrderNo] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,6 +34,9 @@ export function TrackForm({ lang }: { lang: Lang }) {
       const data = (await response.json()) as PublicOrder | { error?: string };
       if (!response.ok) throw new Error((data as { error?: string }).error ?? "No order found");
       setResult(data as PublicOrder);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : t(lang, "track.notFound"));
     } finally {
@@ -39,54 +44,101 @@ export function TrackForm({ lang }: { lang: Lang }) {
     }
   };
 
-  return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="rounded-3xl border border-line bg-card p-5 shadow-sm sm:p-8 dark:border-navy-800 dark:bg-navy-900">
-        <span className="mb-3 block h-1 w-10 rounded-full bg-accent-500" />
-        <h1 className="text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl dark:text-white">
-          {t(lang, "track.title")}
-        </h1>
+  const helpHref = supportWhatsApp
+    ? waLink(supportWhatsApp, "Hello Prime Printing, I need help with an order.")
+    : null;
 
-        <form onSubmit={search} className="mt-6 grid gap-4 sm:grid-cols-2">
+  return (
+    <div className="pp-screen mx-auto w-full max-w-3xl px-4 pb-6 pt-4 sm:px-6 sm:pt-8 lg:py-12">
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-verdigris">
+        Prime Printing
+      </p>
+      <h1 className="mt-0.5 font-display text-[24px] font-semibold tracking-tight text-navy-900 sm:text-[30px]">
+        {t(lang, "track.title")}
+      </h1>
+      <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
+        Enter your order number and the phone number you used when you ordered.
+      </p>
+
+      <form
+        onSubmit={search}
+        className="mt-4 rounded-xl border border-line bg-card p-4 shadow-sm sm:p-5"
+      >
+        <div className="grid gap-3.5 sm:grid-cols-2">
           <label className="block">
-            <span className="text-sm font-medium text-ink dark:text-navy-100">
-              {t(lang, "track.orderNo")} *
+            <span className="text-[12.5px] font-medium text-ink">
+              {t(lang, "track.orderNo")} <span className="text-crimson">*</span>
             </span>
             <input
               required
               value={orderNo}
               onChange={(event) => setOrderNo(event.target.value)}
               placeholder="PP-0001"
-              className={inputClass}
+              autoCapitalize="characters"
+              autoComplete="off"
+              className="pp-field mt-1 font-mono uppercase"
             />
           </label>
           <label className="block">
-            <span className="text-sm font-medium text-ink dark:text-navy-100">
-              {t(lang, "track.phone")} *
+            <span className="text-[12.5px] font-medium text-ink">
+              {t(lang, "track.phone")} <span className="text-crimson">*</span>
             </span>
             <input
               required
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
               placeholder="0999 123 456"
-              className={inputClass}
+              inputMode="tel"
+              autoComplete="tel"
+              className="pp-field mt-1"
             />
           </label>
-          <div className="sm:col-span-2">
-            <button type="submit" disabled={loading} className={buttonClass}>
-              {loading ? t(lang, "common.loading") : t(lang, "track.search")}
-              {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-            </button>
+        </div>
+        <button type="submit" disabled={loading} className="pp-btn-primary mt-4 w-full sm:w-auto">
+          {loading ? t(lang, "common.loading") : t(lang, "track.search")}
+          {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+        </button>
+      </form>
+
+      {error && (
+        <p role="alert" className="mt-3 rounded-lg bg-crimson-soft p-3 text-[12.5px] text-crimson">
+          {error}
+        </p>
+      )}
+
+      {result && <OrderResult order={result} lang={lang} />}
+
+      <div className="mt-4 rounded-xl border border-line bg-white p-4 shadow-sm">
+        <div className="flex items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-verdigris-soft text-verdigris">
+            <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] font-semibold text-navy-900">Need help with an order?</p>
+            <p className="mt-0.5 text-[12px] leading-relaxed text-ink-muted">
+              Message us with your order number. We reply during working hours, Mon – Sat, 07:30 – 17:30.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {helpHref ? (
+                <a
+                  href={helpHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pp-btn-primary !min-h-10 !px-3.5 !text-[12.5px]"
+                >
+                  WhatsApp support
+                </a>
+              ) : (
+                <Link href="/request-quote" className="pp-btn-primary !min-h-10 !px-3.5 !text-[12.5px]">
+                  Contact us
+                </Link>
+              )}
+              <Link href="/account/orders" className="pp-btn-secondary !min-h-10 !px-3.5 !text-[12.5px]">
+                My orders
+              </Link>
+            </div>
           </div>
-        </form>
-
-        {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
-            {error}
-          </p>
-        )}
-
-        {result && <OrderResult order={result} lang={lang} />}
+        </div>
       </div>
     </div>
   );
@@ -98,105 +150,179 @@ function OrderResult({ order, lang }: { order: PublicOrder; lang: Lang }) {
     order.fulfilment === "delivery" ? "DELIVERED" : "COLLECTED",
   ] as const;
   const currentIndex = steps.indexOf(order.status as (typeof steps)[number]);
-  const doneCount = currentIndex >= 0 ? currentIndex + 1 : 0;
+  const isTerminal = currentIndex === steps.length - 1;
+  const statusLabel = order.statusLabel[order.language === "ny" ? "ny" : "en"];
 
   return (
-    <div className="mt-8 space-y-6">
-      <div className="rounded-2xl border border-line bg-card p-5 shadow-sm sm:p-6 dark:border-navy-800 dark:bg-navy-900">
+    <div className="mt-4 space-y-3">
+      {/* Status header */}
+      <section className="rounded-xl border border-line bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-lg font-semibold text-navy-900 dark:text-white">{order.orderNo}</p>
-          <span className="rounded-full bg-verdigris-soft px-3 py-1 text-sm font-medium text-verdigris dark:bg-navy-800 dark:text-blue-300">
-            {order.statusLabel[order.language === "ny" ? "ny" : "en"]}
+          <p className="font-mono text-[16px] font-semibold tabular-nums text-navy-900">
+            {order.orderNo}
+          </p>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-verdigris-soft px-3 py-1 text-[11.5px] font-semibold text-verdigris">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {statusLabel}
           </span>
-          {order.onHold && (
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-200">
-              On hold
-            </span>
-          )}
         </div>
-        <p className="mt-1 text-sm text-muted dark:text-navy-100/70">{order.name}</p>
+        <p className="mt-1 text-[12px] text-ink-muted">
+          {order.name} ·{" "}
+          {order.fulfilment === "delivery" ? "Delivery" : "Pickup at shop"}
+        </p>
         {order.onHold && (
-          <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p className="mt-2 rounded-lg bg-ochre-soft p-3 text-[12.5px] text-ochre-600">
             On hold: {order.onHoldReason ?? "Contact us for an update."}
           </p>
         )}
         {order.paymentRef && (
-          <p className="mt-1 text-xs text-muted dark:text-navy-100/60">Reference: {order.paymentRef}</p>
+          <p className="mt-1 text-[11.5px] text-ink-subtle">Payment reference: {order.paymentRef}</p>
         )}
 
-        <ol className="mt-6 space-y-3">
+        {/* Progress timeline */}
+        <ol className="mt-5">
           {steps.map((step, index) => {
-            const state = index < doneCount ? "done" : index === doneCount ? "current" : "todo";
+            const state =
+              currentIndex < 0
+                ? "todo"
+                : index < currentIndex || (isTerminal && index === currentIndex)
+                  ? "done"
+                  : index === currentIndex
+                    ? "current"
+                    : "todo";
+            const label =
+              step === "PENDING_PAYMENT"
+                ? t(lang, "order.pendingPayment")
+                : STATUS_META[step as keyof typeof STATUS_META]?.[lang] ?? step;
             return (
-              <li key={step} className="flex items-start gap-3">
+              <li key={step} className="relative flex items-start gap-3 pb-4 last:pb-0">
+                {index < steps.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-[11px] top-6 h-[calc(100%-1.25rem)] w-0.5 rounded-full ${
+                      index < currentIndex ? "bg-verdigris" : "bg-line"
+                    }`}
+                  />
+                )}
                 <span
-                  className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                  className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
                     state === "done"
-                      ? "bg-navy-900 text-white dark:bg-white dark:text-navy-900"
+                      ? "bg-verdigris text-white"
                       : state === "current"
-                        ? "border-2 border-verdigris bg-white text-verdigris dark:bg-navy-900"
-                        : "border border-line text-muted"
+                        ? "border-2 border-verdigris bg-white text-verdigris"
+                        : "border border-line bg-white text-ink-subtle"
                   }`}
                 >
-                  {state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : ""}
+                  {state === "done" ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
                 </span>
-                <span className={state === "todo" ? "text-muted" : "font-medium text-ink dark:text-navy-100"}>
-                  {step === "PENDING_PAYMENT"
-                    ? t(lang, "order.pendingPayment")
-                    : STATUS_META[step as keyof typeof STATUS_META]?.[lang] ?? step}
+                <span
+                  className={`min-w-0 pt-0.5 text-[13px] leading-snug ${
+                    state === "todo"
+                      ? "text-ink-subtle"
+                      : state === "current"
+                        ? "font-semibold text-navy-900"
+                        : "font-medium text-ink"
+                  }`}
+                >
+                  {label}
+                  {state === "current" && (
+                    <span className="block text-[11.5px] font-normal text-ink-muted">
+                      Current stage
+                    </span>
+                  )}
                 </span>
               </li>
             );
           })}
         </ol>
-      </div>
+      </section>
 
-      <div className="rounded-2xl border border-line bg-card p-5 shadow-sm sm:p-6 dark:border-navy-800 dark:bg-navy-900">
-        <h2 className="font-semibold text-navy-900 dark:text-white">{t(lang, "track.timeline")}</h2>
-        <ul className="mt-3 space-y-2 text-sm text-muted dark:text-navy-100/70">
-          {order.events.map((event) => (
-            <li key={event.status + event.createdAt} className="flex justify-between gap-3">
-              <span>
-                {event.label}
-                {event.note ? ` — ${event.note}` : ""}
-              </span>
-              <span className="shrink-0 text-xs text-muted dark:text-navy-100/60">
-                {new Date(event.createdAt).toLocaleString()}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* Delivery information */}
+      <section className="rounded-xl border border-line bg-card p-4 shadow-sm sm:p-5">
+        <h2 className="flex items-center gap-2 text-[13.5px] font-semibold text-navy-900">
+          {order.fulfilment === "delivery" ? (
+            <Truck className="h-4 w-4 text-verdigris" aria-hidden="true" />
+          ) : (
+            <Package className="h-4 w-4 text-verdigris" aria-hidden="true" />
+          )}
+          {order.fulfilment === "delivery" ? "Delivery information" : "Collection"}
+        </h2>
+        {order.fulfilment === "delivery" ? (
+          <p className="mt-2 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-muted">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-subtle" aria-hidden="true" />
+            <span>{order.address ?? "Address on file"}</span>
+          </p>
+        ) : (
+          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-muted">
+            Collect from Prime Printing, Dedza Boma, during working hours (Mon – Sat, 07:30 – 17:30).
+            Bring your order number.
+          </p>
+        )}
+        <p className="mt-2 text-[11.5px] text-ink-subtle">
+          Order placed {new Date(order.createdAt).toLocaleString()}
+        </p>
+      </section>
 
-      <div className="rounded-2xl border border-line bg-card p-5 shadow-sm sm:p-6 dark:border-navy-800 dark:bg-navy-900">
-        <h2 className="font-semibold text-navy-900 dark:text-white">Items</h2>
-        <ul className="mt-3 space-y-3 text-sm">
+      {/* Items */}
+      <section className="rounded-xl border border-line bg-card p-4 shadow-sm sm:p-5">
+        <h2 className="text-[13.5px] font-semibold text-navy-900">Items</h2>
+        <ul className="mt-2 divide-y divide-line text-[12.5px]">
           {order.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-3">
-              <span>
-                <span className="font-medium text-ink dark:text-navy-100">{item.productName}</span>
-                <span className="block text-xs text-muted dark:text-navy-100/60">{item.optionsLabel}</span>
-                <span className="text-xs text-muted dark:text-navy-100/60">× {item.quantity}</span>
+            <li key={item.id} className="flex justify-between gap-3 py-2.5">
+              <span className="min-w-0">
+                <span className="block font-medium text-ink">{item.productName}</span>
+                <span className="block text-[11.5px] leading-snug text-ink-muted">
+                  {item.optionsLabel}
+                </span>
+                <span className="text-[11.5px] text-ink-subtle">× {item.quantity}</span>
               </span>
-              <span className="font-medium text-ink dark:text-navy-100">{formatMWK(item.lineTotal)}</span>
+              <span className="shrink-0 font-mono font-medium tabular-nums text-ink">
+                {formatMWK(item.lineTotal)}
+              </span>
             </li>
           ))}
         </ul>
-        <div className="mt-4 space-y-1 border-t border-line pt-3 text-sm dark:border-navy-800">
-          <div className="flex justify-between text-muted dark:text-navy-100/70">
-            <span>{t(lang, "common.subtotal")}</span>
-            <span>{formatMWK(order.subtotal)}</span>
+        <dl className="mt-2 space-y-1.5 border-t border-line pt-3 text-[12.5px]">
+          <div className="flex justify-between text-ink-muted">
+            <dt>{t(lang, "common.subtotal")}</dt>
+            <dd className="font-mono tabular-nums">{formatMWK(order.subtotal)}</dd>
           </div>
-          <div className="flex justify-between text-muted dark:text-navy-100/70">
-            <span>{t(lang, "common.deliveryFee")}</span>
-            <span>{order.deliveryFee === 0 ? t(lang, "common.free") : formatMWK(order.deliveryFee)}</span>
+          <div className="flex justify-between text-ink-muted">
+            <dt>{t(lang, "common.deliveryFee")}</dt>
+            <dd className="font-mono tabular-nums">
+              {order.deliveryFee === 0 ? t(lang, "common.free") : formatMWK(order.deliveryFee)}
+            </dd>
           </div>
-          <div className="flex justify-between border-t border-line pt-2 font-semibold text-navy-900 dark:border-navy-800 dark:text-white">
-            <span>{t(lang, "common.total")}</span>
-            <span>{formatMWK(order.total)}</span>
+          <div className="flex justify-between border-t border-line pt-2 text-[15px] font-semibold text-navy-900">
+            <dt>{t(lang, "common.total")}</dt>
+            <dd className="font-mono tabular-nums">{formatMWK(order.total)}</dd>
           </div>
-        </div>
-      </div>
+        </dl>
+      </section>
+
+      {/* Full event history */}
+      <section className="rounded-xl border border-line bg-card p-4 shadow-sm sm:p-5">
+        <h2 className="text-[13.5px] font-semibold text-navy-900">{t(lang, "track.timeline")}</h2>
+        <ul className="mt-3 space-y-3">
+          {order.events.map((event) => (
+            <li key={event.status + event.createdAt} className="flex items-start gap-2.5 text-[12px]">
+              <span
+                aria-hidden="true"
+                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-verdigris"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-ink">
+                  {event.label}
+                  {event.note ? ` — ${event.note}` : ""}
+                </span>
+                <span className="mt-0.5 block text-[11px] text-ink-subtle">
+                  {new Date(event.createdAt).toLocaleString()}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -49,8 +49,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-12">
-      <div className="rounded-2xl border border-line bg-card p-8 shadow-sm dark:border-navy-800 dark:bg-navy-900">
+    <div className="pp-screen mx-auto w-full max-w-xl px-4 pb-6 pt-5 sm:py-12">
+      <div className="rounded-xl border border-line bg-card p-5 shadow-sm sm:p-8 dark:border-navy-800 dark:bg-navy-900">
         <div className="flex gap-2">
           <button
             type="button"
@@ -76,35 +76,35 @@ export default function RegisterPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium text-navy-900 dark:text-white">First name</label>
-                  <input required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.firstName ?? ""} onChange={(e) => update("firstName", e.target.value)} />
+                  <input required className="pp-field mt-1" value={form.firstName ?? ""} onChange={(e) => update("firstName", e.target.value)} />
                 </div>
                 <div>
                   <label className="text-sm font-medium text-navy-900 dark:text-white">Last name</label>
-                  <input required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.lastName ?? ""} onChange={(e) => update("lastName", e.target.value)} />
+                  <input required className="pp-field mt-1" value={form.lastName ?? ""} onChange={(e) => update("lastName", e.target.value)} />
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Email</label>
-                <input type="email" required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.email ?? ""} onChange={(e) => update("email", e.target.value)} />
+                <input type="email" required className="pp-field mt-1" value={form.email ?? ""} onChange={(e) => update("email", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Phone (optional)</label>
-                <input className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.phone ?? ""} onChange={(e) => update("phone", e.target.value)} />
+                <input className="pp-field mt-1" value={form.phone ?? ""} onChange={(e) => update("phone", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Password</label>
-                <input type="password" required minLength={8} className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.password ?? ""} onChange={(e) => update("password", e.target.value)} />
+                <input type="password" required minLength={8} className="pp-field mt-1" value={form.password ?? ""} onChange={(e) => update("password", e.target.value)} />
               </div>
             </>
           ) : (
             <>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Registered business or institution name</label>
-                <input required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.registeredName ?? ""} onChange={(e) => update("registeredName", e.target.value)} />
+                <input required className="pp-field mt-1" value={form.registeredName ?? ""} onChange={(e) => update("registeredName", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Business category</label>
-                <select required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.businessCategory ?? ""} onChange={(e) => update("businessCategory", e.target.value)}>
+                <select required className="pp-field mt-1" value={form.businessCategory ?? ""} onChange={(e) => update("businessCategory", e.target.value)}>
                   <option value="">Choose</option>
                   <option value="school">School</option>
                   <option value="company">Company / office</option>
@@ -117,41 +117,41 @@ export default function RegisterPage() {
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Contact person</label>
-                <input required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.contactPerson ?? ""} onChange={(e) => update("contactPerson", e.target.value)} />
+                <input required className="pp-field mt-1" value={form.contactPerson ?? ""} onChange={(e) => update("contactPerson", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Email</label>
-                <input type="email" required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.email ?? ""} onChange={(e) => update("email", e.target.value)} />
+                <input type="email" required className="pp-field mt-1" value={form.email ?? ""} onChange={(e) => update("email", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Telephone</label>
-                <input required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.telephone ?? ""} onChange={(e) => update("telephone", e.target.value)} />
+                <input required className="pp-field mt-1" value={form.telephone ?? ""} onChange={(e) => update("telephone", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Physical address</label>
-                <input required className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.physicalAddress ?? ""} onChange={(e) => update("physicalAddress", e.target.value)} />
+                <input required className="pp-field mt-1" value={form.physicalAddress ?? ""} onChange={(e) => update("physicalAddress", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Billing address (optional)</label>
-                <input className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.billingAddress ?? ""} onChange={(e) => update("billingAddress", e.target.value)} />
+                <input className="pp-field mt-1" value={form.billingAddress ?? ""} onChange={(e) => update("billingAddress", e.target.value)} />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium text-navy-900 dark:text-white">Tax / registration number (optional)</label>
-                  <input className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.taxNumber ?? ""} onChange={(e) => update("taxNumber", e.target.value)} />
+                  <input className="pp-field mt-1" value={form.taxNumber ?? ""} onChange={(e) => update("taxNumber", e.target.value)} />
                 </div>
                 <div>
                   <label className="text-sm font-medium text-navy-900 dark:text-white">Registration number (optional)</label>
-                  <input className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.registrationNumber ?? ""} onChange={(e) => update("registrationNumber", e.target.value)} />
+                  <input className="pp-field mt-1" value={form.registrationNumber ?? ""} onChange={(e) => update("registrationNumber", e.target.value)} />
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Branch information (optional)</label>
-                <input className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.branchInfo ?? ""} onChange={(e) => update("branchInfo", e.target.value)} />
+                <input className="pp-field mt-1" value={form.branchInfo ?? ""} onChange={(e) => update("branchInfo", e.target.value)} />
               </div>
               <div>
                 <label className="text-sm font-medium text-navy-900 dark:text-white">Password</label>
-                <input type="password" required minLength={8} className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700" value={form.password ?? ""} onChange={(e) => update("password", e.target.value)} />
+                <input type="password" required minLength={8} className="pp-field mt-1" value={form.password ?? ""} onChange={(e) => update("password", e.target.value)} />
               </div>
             </>
           )}

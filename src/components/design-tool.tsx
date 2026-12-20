@@ -231,7 +231,7 @@ export function DesignTool({ widthMm, heightMm, onSave }: Props) {
         />
       </div>
 
-      <div className="overflow-auto rounded-sm border border-line bg-surface-muted p-3 dark:border-navy-800 dark:bg-navy-950">
+      <div className="max-w-full overflow-x-auto rounded-lg border border-line bg-surface-muted p-3 dark:border-navy-800 dark:bg-navy-950">
         <div ref={hostRef} className="mx-auto w-fit bg-white" />
       </div>
 

@@ -78,8 +78,8 @@ export default function RequestQuotePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm sm:p-8 dark:border-navy-800 dark:bg-navy-900">
+    <div className="pp-screen mx-auto w-full max-w-3xl px-4 pb-6 pt-5 sm:px-6 lg:py-14">
+      <div className="rounded-xl border border-line bg-white p-4 shadow-sm sm:p-8 dark:border-navy-800 dark:bg-navy-900">
         <span className="mb-3 block h-1 w-10 bg-ochre-400" />
         <h1 className="font-display text-[26px] font-semibold leading-tight tracking-tight text-navy-900 dark:text-white">
           Request a quote
@@ -90,38 +90,38 @@ export default function RequestQuotePage() {
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-navy-900 dark:text-white">Describe the job</label>
-              <input className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={job} onChange={(e) => setJob(e.target.value)} />
+              <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Describe the job</label>
+              <input className="pp-field mt-1" value={job} onChange={(e) => setJob(e.target.value)} />
             </div>
             <div>
-              <label className="text-sm font-medium text-navy-900 dark:text-white">Size</label>
-              <input className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={size} onChange={(e) => setSize(e.target.value)} />
+              <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Size</label>
+              <input className="pp-field mt-1" value={size} onChange={(e) => setSize(e.target.value)} />
             </div>
             <div>
-              <label className="text-sm font-medium text-navy-900 dark:text-white">Material</label>
-              <input className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={material} onChange={(e) => setMaterial(e.target.value)} />
+              <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Material</label>
+              <input className="pp-field mt-1" value={material} onChange={(e) => setMaterial(e.target.value)} />
             </div>
             <div>
-              <label className="text-sm font-medium text-navy-900 dark:text-white">Quantity</label>
-              <input className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+              <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Quantity</label>
+              <input className="pp-field mt-1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
             </div>
             <div>
-              <label className="text-sm font-medium text-navy-900 dark:text-white">Colour / printing specification</label>
-              <input className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={colour} onChange={(e) => setColour(e.target.value)} />
+              <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Colour / printing specification</label>
+              <input className="pp-field mt-1" value={colour} onChange={(e) => setColour(e.target.value)} />
             </div>
             <div>
-              <label className="text-sm font-medium text-navy-900 dark:text-white">Finishing options</label>
-              <input className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={finishing} onChange={(e) => setFinishing(e.target.value)} />
+              <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Finishing options</label>
+              <input className="pp-field mt-1" value={finishing} onChange={(e) => setFinishing(e.target.value)} />
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-navy-900 dark:text-white">Artwork or supporting documents</label>
-            <input type="file" multiple className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" onChange={(e) => setFiles(e.target.files)} />
+            <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Artwork or supporting documents</label>
+            <input type="file" multiple className="pp-field mt-1" onChange={(e) => setFiles(e.target.files)} />
             <p className="mt-1 text-xs text-muted dark:text-navy-100/70">PDF, DOC, DOCX, JPG, PNG. Max 50MB per file.</p>
           </div>
           <div>
-            <label className="text-sm font-medium text-navy-900 dark:text-white">Notes</label>
-            <textarea rows={3} className="mt-1 w-full rounded-sm border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-verdigris focus:ring-4 focus:ring-verdigris/10 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-100" value={message} onChange={(e) => setMessage(e.target.value)} />
+            <label className="text-[12.5px] font-medium text-navy-900 dark:text-white">Notes</label>
+            <textarea rows={3} className="pp-field mt-1" value={message} onChange={(e) => setMessage(e.target.value)} />
           </div>
           {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           {success && <p className="text-sm text-green-600 dark:text-green-400">{success}</p>}

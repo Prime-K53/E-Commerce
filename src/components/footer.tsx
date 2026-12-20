@@ -21,7 +21,7 @@ export async function Footer() {
   );
 
   return (
-    <footer className="no-print mt-14 border-t-2 border-t-navy-900 bg-white text-ink dark:border-navy-800 dark:bg-[#0b1930]">
+    <footer className="no-print mt-14 hidden border-t-2 border-t-navy-900 bg-white text-ink lg:block dark:border-navy-800 dark:bg-[#0b1930]">
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>

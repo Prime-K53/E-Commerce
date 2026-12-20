@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Menu, ShoppingBasket, User, X } from "lucide-react";
+import { Search, ShoppingBag, User } from "lucide-react";
 import { useCart } from "./cart-provider";
 import { t, type Lang } from "@/lib/i18n";
 
@@ -37,13 +37,6 @@ const PRIMARY_NAV: NavItem[] = [
 const UTILITY_NAV: NavItem[] = [
   { label: "nav.requestQuote", href: "/request-quote", active: (p) => p === "/request-quote" },
   { label: "nav.track", href: "/track", active: (p) => p === "/track" },
-];
-
-const ALL_NAV: NavItem[] = [
-  ...PRIMARY_NAV,
-  ...UTILITY_NAV,
-  { label: "nav.myAccount", href: "/account", active: (p) => p.startsWith("/account") },
-  { label: "nav.cart", href: "/cart", active: (p) => p === "/cart" },
 ];
 
 function LangSelector({
@@ -100,7 +93,6 @@ export function Header() {
     const match = document.cookie.match(/(?:^|;\s*)prime_lang=(en|ny)/);
     return (match?.[1] as Lang) ?? "en";
   });
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
 
   const switchLang = (next: Lang) => {
@@ -148,36 +140,79 @@ export function Header() {
       active ? "text-navy-900 dark:text-white" : "text-ink-muted hover:text-navy-900 dark:text-navy-100/70"
     }`;
 
-  const renderLink = (item: NavItem, mobile = false) => {
+  const renderLink = (item: NavItem) => {
     const active = item.active(pathname);
     return (
       <Link
         key={item.href}
         href={item.href}
         ref={(el) => {
-          if (!mobile) linkRefs.current[item.href] = el;
+          linkRefs.current[item.href] = el;
         }}
         aria-current={active ? "page" : undefined}
-        onClick={() => {
-          if (mobile) setMobileOpen(false);
-        }}
-        className={
-          mobile
-            ? `flex h-10 items-center rounded-sm px-3 text-[13px] font-medium transition-colors ${
-                active
-                  ? "bg-navy-50 text-navy-900 dark:bg-navy-800 dark:text-white"
-                  : "text-ink-muted hover:bg-surface-muted hover:text-navy-900 dark:text-navy-100/70 dark:hover:bg-navy-800"
-              }`
-            : linkClass(active)
-        }
+        className={linkClass(active)}
       >
         {t(lang, item.label)}
       </Link>
     );
   };
 
+  const isCart = pathname === "/cart";
+
   return (
     <>
+      {/* Mobile app header: compact, sticky, safe-area aware. */}
+      <header className="pp-safe-header no-print sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur lg:hidden">
+        <div className="pp-safe-x flex h-14 items-center justify-between gap-3">
+          <Link
+            href="/"
+            aria-label="Prime Printing home"
+            className="flex min-w-0 items-center gap-2"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-900 font-display text-[13px] font-bold text-white"
+            >
+              PP
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-display text-[17px] font-semibold leading-none tracking-tight text-navy-900">
+                Prime Printing
+              </span>
+              <span className="mt-0.5 block text-[9.5px] font-medium uppercase tracking-[0.12em] text-ink-subtle">
+                Quality • Reliable • Affordable
+              </span>
+            </span>
+          </Link>
+
+          <div className="flex shrink-0 items-center gap-1">
+            <Link
+              href="/shop?focus=search"
+              aria-label="Search products"
+              className="pp-press grid h-11 w-11 place-items-center rounded-lg text-navy-900 hover:bg-surface-muted"
+            >
+              <Search className="h-[21px] w-[21px]" strokeWidth={1.9} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/cart"
+              aria-label={ready && count > 0 ? `Basket, ${count} items` : "Basket"}
+              aria-current={isCart ? "page" : undefined}
+              className={`pp-press relative grid h-11 w-11 place-items-center rounded-lg text-navy-900 hover:bg-surface-muted ${
+                isCart ? "bg-verdigris-soft text-verdigris" : ""
+              }`}
+            >
+              <ShoppingBag className="h-[21px] w-[21px]" strokeWidth={1.9} aria-hidden="true" />
+              {ready && count > 0 && (
+                <span className="absolute right-1 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-verdigris px-1 font-mono text-[10px] font-semibold tabular-nums text-white">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Desktop website header. */}
       <div className="no-print hidden border-b border-line bg-surface-muted lg:block">
         <div className="mx-auto flex h-7 max-w-6xl items-center justify-between gap-6 px-4 text-[11.5px] text-ink-muted sm:px-6">
           <span className="truncate">
@@ -190,9 +225,7 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   className={`whitespace-nowrap transition-colors hover:text-navy-900 ${
-                    item.active(pathname)
-                      ? "font-semibold text-navy-900"
-                      : "pp-underline-hover"
+                    item.active(pathname) ? "font-semibold text-navy-900" : "pp-underline-hover"
                   }`}
                 >
                   {t(lang, item.label)}
@@ -207,7 +240,7 @@ export function Header() {
         </div>
       </div>
 
-      <header className="no-print sticky top-0 z-40 border-b border-line bg-white/95 shadow-sm backdrop-blur dark:border-navy-800 dark:bg-navy-900/95">
+      <header className="no-print sticky top-0 z-40 hidden border-b border-line bg-white/95 shadow-sm backdrop-blur lg:block dark:border-navy-800 dark:bg-navy-900/95">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             href="/"
@@ -253,7 +286,7 @@ export function Header() {
                 pathname === "/cart" ? "ring-1 ring-inset ring-accent-500/60" : ""
               }`}
             >
-              <ShoppingBasket className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
               <span className="hidden sm:inline">{t(lang, "nav.cart")}</span>
               {ready && count > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white/15 px-1.5 font-mono text-[11px] tabular-nums text-white dark:bg-navy-900/10 dark:text-navy-900">
@@ -261,35 +294,8 @@ export function Header() {
                 </span>
               )}
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-              aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-sm border border-line text-ink transition-colors hover:bg-surface-muted lg:hidden dark:border-navy-700 dark:text-navy-100"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
           </div>
         </div>
-
-        {mobileOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="pp-dropdown-enter border-t border-line bg-white px-3 py-3 lg:hidden dark:border-navy-800 dark:bg-navy-900"
-          >
-            <div className="grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2">
-              {ALL_NAV.map((item) => renderLink(item, true))}
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 dark:border-navy-800">
-              <span className="truncate text-[12px] text-ink-muted">
-                Free delivery in Dedza town
-              </span>
-              <LangSelector lang={lang} switchLang={switchLang} />
-            </div>
-          </nav>
-        )}
       </header>
     </>
   );

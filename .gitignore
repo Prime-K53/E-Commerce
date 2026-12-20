@@ -46,3 +46,6 @@ next-env.d.ts
 /public/uploads/
 /test.db
 /backups/
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
