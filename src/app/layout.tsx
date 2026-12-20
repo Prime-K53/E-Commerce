@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Fraunces, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { BottomNav } from "@/components/bottom-nav";
+import { PwaRegister } from "@/components/pwa-register";
 import { CartProvider } from "@/components/cart-provider";
 import { getLang } from "@/lib/lang";
 import "./globals.css";
@@ -29,9 +31,30 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Prime Printing — Quality printing in Dedza",
+  title: "Prime Printing — Quality • Reliable • Affordable",
   description:
     "Business cards, flyers, brochures, letterheads, posters and wedding cards. Design online or upload your print file.",
+  applicationName: "Prime Printing",
+  appleWebApp: {
+    capable: true,
+    title: "Prime Printing",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#102a43",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -42,6 +65,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={lang}
       className={`${fraunces.variable} ${jakarta.variable} ${plexMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* Credentialed same-origin fetch keeps the manifest working behind auth proxies. */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+      </head>
       <body className="min-h-full flex flex-col bg-page text-ink">
         <CartProvider>
           <a
@@ -50,13 +77,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           >
             Skip to content
           </a>
+          <PwaRegister />
           <Header />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="pp-app-main flex-1">
             {children}
           </main>
           <Suspense fallback={null}>
             <Footer />
           </Suspense>
+          <BottomNav lang={lang} />
         </CartProvider>
       </body>
     </html>

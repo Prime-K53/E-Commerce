@@ -48,7 +48,15 @@ const nextConfig: NextConfig = {
         headers: [...securityHeaders, ...base],
       },
       {
-        source: "/uploads/artwork/:path*",
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+      {
+        source: "/uploads/artwork/:path*", 
         headers: [
           { key: "Content-Disposition", value: "attachment" },
           { key: "X-Content-Type-Options", value: "nosniff" },

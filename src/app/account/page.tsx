@@ -18,6 +18,9 @@ import { db } from "@/lib/db";
 import { getCustomerSession } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
 import { formatMWK } from "@/lib/money";
+import { getLang } from "@/lib/lang";
+import { LangToggle } from "@/components/lang-toggle";
+import { LogoutButton } from "@/components/account/logout-button";
 import type { Prisma } from "@prisma/client";
 
 /** An order with the relations the dashboard renders. */
@@ -50,6 +53,7 @@ export default async function AccountDashboard() {
   const session = await getCustomerSession();
   if (!session?.user) redirect("/account/login");
   const user = session.user;
+  const lang = await getLang();
 
   const customer = await db.customer.findUnique({
     where: { id: user.customerId },
@@ -131,12 +135,12 @@ export default async function AccountDashboard() {
   const recentPurchases: DashboardOrder[] = orders.filter((order) => !["CANCELLED"].includes(order.status)).slice(0, 5);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <div className="pp-screen mx-auto w-full max-w-6xl px-4 pb-6 pt-4 sm:px-6 sm:pt-8 lg:py-10">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="mb-3 block h-1 w-10 rounded-full bg-accent-500" />
-          <h1 className="text-3xl font-semibold tracking-tight text-navy-900 dark:text-white sm:text-4xl">
+          <span className="mb-2 block h-1 w-10 rounded-full bg-verdigris" />
+          <h1 className="text-[26px] font-semibold tracking-tight text-navy-900 sm:text-4xl dark:text-white">
             My Account
           </h1>
           <p className="mt-2 text-sm text-muted dark:text-navy-100/70">
@@ -147,10 +151,12 @@ export default async function AccountDashboard() {
             {isBusiness && !approved ? " — your account is pending verification." : ""}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <NavLink href="/shop">Shop</NavLink>
-          <NavLink href="/request-quote">Request a quote</NavLink>
+          <NavLink href="/account/orders">My orders</NavLink>
           <NavLink href="/track">Track an order</NavLink>
+          <LangToggle initialLang={lang} />
+          <LogoutButton />
         </div>
       </div>
 
@@ -181,7 +187,7 @@ export default async function AccountDashboard() {
       </section>
 
       {/* Stat cards — role-aware */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Active orders"
           value={activeOrders.length}
@@ -480,6 +486,7 @@ export default async function AccountDashboard() {
 
 function OrderRow({ order }: { order: DashboardOrder }) {
   const progress = productionProgress(order.production);
+  const detailHref = `/order/${order.orderNo}?phone=${encodeURIComponent(order.phone ?? "")}`;
   return (
     <li className="rounded-xl border border-line p-4 dark:border-navy-800">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -495,7 +502,7 @@ function OrderRow({ order }: { order: DashboardOrder }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/order/${order.orderNo}`} className="text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400">
+          <Link href={detailHref} className="text-sm font-semibold text-verdigris hover:text-verdigris dark:text-blue-300">
             View
           </Link>
           <ReorderLink orderNo={order.orderNo} />
@@ -586,7 +593,7 @@ function ReorderLink({ orderNo }: { orderNo: string }) {
 
 function Section({ title, subtitle, children, className = "" }: { title: string; subtitle?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-line bg-card p-6 shadow-sm dark:border-navy-800 dark:bg-navy-900 ${className}`}>
+    <section className={`rounded-xl border border-line bg-card p-4 shadow-sm sm:p-6 dark:border-navy-800 dark:bg-navy-900 ${className}`}>
       <h2 className="text-lg font-semibold text-navy-900 dark:text-white">{title}</h2>
       {subtitle && <p className="mt-1 text-sm text-muted dark:text-navy-100/70">{subtitle}</p>}
       <div className="mt-2">{children}</div>
@@ -597,20 +604,20 @@ function Section({ title, subtitle, children, className = "" }: { title: string;
 function StatCard({ label, value, href, icon, note }: { label: string; value: ReactNode; href?: string; icon?: ReactNode; note?: string }) {
   const inner = (
     <>
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted dark:text-navy-100/70">{label}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[10.5px] font-medium uppercase tracking-wide text-muted dark:text-navy-100/70">{label}</p>
         {icon && <span className="text-muted dark:text-navy-100/70">{icon}</span>}
       </div>
-      <p className="mt-2 text-2xl font-semibold text-navy-900 dark:text-white">{value}</p>
+      <p className="mt-1.5 break-words font-mono text-[17px] font-semibold tabular-nums text-navy-900 sm:text-2xl dark:text-white">{value}</p>
       {note && <p className="mt-1 text-xs text-muted dark:text-navy-100/70">{note}</p>}
     </>
   );
   return href ? (
-    <Link href={href} className="block rounded-2xl border border-line bg-card p-5 shadow-sm transition hover:shadow-md dark:border-navy-800 dark:bg-navy-900">
+    <Link href={href} className="block rounded-xl border border-line bg-card p-3.5 shadow-sm transition hover:shadow-md sm:p-5 dark:border-navy-800 dark:bg-navy-900">
       {inner}
     </Link>
   ) : (
-    <div className="rounded-2xl border border-line bg-card p-5 shadow-sm dark:border-navy-800 dark:bg-navy-900">{inner}</div>
+    <div className="rounded-xl border border-line bg-card p-3.5 shadow-sm sm:p-5 dark:border-navy-800 dark:bg-navy-900">{inner}</div>
   );
 }
 

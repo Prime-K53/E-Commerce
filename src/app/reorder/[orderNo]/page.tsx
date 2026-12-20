@@ -178,8 +178,8 @@ export default function ReorderPage() {
   </div>
   )}
 
-  <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm dark:border-navy-800 dark:bg-navy-900">
-  <table className="w-full text-left text-sm">
+  <div className="overflow-x-auto rounded-xl border border-line bg-card shadow-sm dark:border-navy-800 dark:bg-navy-900">
+  <table className="w-full min-w-[620px] text-left text-sm">
   <thead>
   <tr className="border-b border-line bg-navy-50/60 text-xs uppercase tracking-wide text-muted dark:border-navy-800 dark:bg-navy-800/40 dark:text-navy-100/70">
   <th className="px-4 py-3 font-medium">Item</th>
@@ -337,6 +337,6 @@ function Badge({ tone, children }: { tone: "success" | "warn" | "danger" | "info
 
 function Shell({ children }: { children: ReactNode }) {
   return (
-  <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">{children}</div>
+  <div className="pp-screen mx-auto w-full max-w-4xl px-4 pb-6 pt-5 sm:px-6 lg:py-10">{children}</div>
   );
 }

@@ -170,7 +170,9 @@ export async function createOrder(
         return { ok: false, error: "Invalid file reference." };
       }
       try {
-        await access(path.join(process.cwd(), "public", value));
+        // Uploads are stored privately in data/storage/artwork and served only
+        // through the authenticated artwork route.
+        await access(path.join(process.cwd(), "data", "storage", "artwork", path.basename(value)));
       } catch {
         return { ok: false, error: "A print file could not be found. Please re-upload it." };
       }

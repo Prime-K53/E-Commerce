@@ -37,8 +37,8 @@ export default function CustomerLoginPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-12">
-      <div className="rounded-2xl border border-line bg-card p-8 shadow-sm dark:border-navy-800 dark:bg-navy-900">
+    <div className="pp-screen mx-auto w-full max-w-md px-4 pb-6 pt-5 sm:py-12">
+      <div className="rounded-xl border border-line bg-card p-5 shadow-sm sm:p-8 dark:border-navy-800 dark:bg-navy-900">
         <h1 className="text-2xl font-semibold tracking-tight text-navy-900 dark:text-white">Sign in</h1>
         <p className="mt-1 text-sm text-muted dark:text-navy-100/70">Your Prime Printing customer account.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
@@ -51,7 +51,7 @@ export default function CustomerLoginPage() {
               type="email"
               autoComplete="email"
               required
-              className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700"
+              className="pp-field mt-1"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
@@ -65,7 +65,7 @@ export default function CustomerLoginPage() {
               type="password"
               autoComplete="current-password"
               required
-              className="mt-1 w-full rounded-xl border border-line bg-transparent px-4 py-2.5 text-sm outline-none focus:border-blue-500 dark:border-navy-700"
+              className="pp-field mt-1"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />

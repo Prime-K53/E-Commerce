@@ -30,11 +30,16 @@ await db.orderEvent.deleteMany();
   await db.product.deleteMany();
   await db.setting.deleteMany();
 
+  const categoryIdBySlug = new Map(
+    (await db.category.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]),
+  );
+
   for (const p of CATALOG_PRODUCTS) {
     const { groups, categorySlug, specs, ...data } = p;
     const created = await db.product.create({
       data: {
         ...data,
+        categoryId: categoryIdBySlug.get(categorySlug) ?? null,
         specs: specs?.length ? JSON.stringify(specs) : undefined,
         isActive: true,
         optionGroups: {

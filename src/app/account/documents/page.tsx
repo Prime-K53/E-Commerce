@@ -14,7 +14,7 @@ export default async function AccountDocumentsPage() {
     take: 30,
   });
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <div className="pp-screen mx-auto w-full max-w-6xl px-4 pb-6 pt-5 sm:px-6 lg:py-10">
       <h1 className="text-2xl font-semibold tracking-tight text-navy-900 dark:text-white">Document centre</h1>
       <p className="mt-2 text-sm text-muted dark:text-navy-100/70">Quotations, proforma invoices, receipts, delivery notes, statements and tax invoices.</p>
       <div className="mt-6 rounded-2xl border border-line bg-card p-6 shadow-sm dark:border-navy-800 dark:bg-navy-900">
